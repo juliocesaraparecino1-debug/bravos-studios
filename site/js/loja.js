@@ -33,14 +33,36 @@
   function atualizarContador() {
     const n = ler().reduce((s, i) => s + i.qtd, 0);
     document.querySelectorAll('[data-count]').forEach(el => { el.textContent = n || ''; el.dataset.n = n; });
+    barra(n);
+  }
+  // barra fixa no rodapé da tela (celular) quando há itens no carrinho
+  let bar;
+  function barra(n) {
+    if (document.body.dataset.semBarra !== undefined) return;
+    if (!bar) {
+      bar = document.createElement('button'); bar.type = 'button'; bar.className = 'barra'; bar.setAttribute('data-carrinho', '');
+      document.body.appendChild(bar);
+    }
+    const t = catalogo ? total() : 0;
+    bar.innerHTML = `<span class="barra-n">${n}</span><span>${n === 1 ? '1 item' : n + ' itens'}${t ? ` · <b>R$ ${brl(t)}</b>` : ''}</span><span class="barra-go">Ver carrinho →</span>`;
+    bar.classList.toggle('on', n > 0);
+    document.body.classList.toggle('com-barra', n > 0);
   }
 
   // ---------- cards ----------
+  // fotos próprias têm versão de 480 px para o celular
+  function img(src) {
+    if (/^img\/(produtos|portfolio)\//.test(src)) {
+      const pq = src.replace(/\.webp$/, '-480.webp');
+      return `<img src="${esc(pq)}" srcset="${esc(pq)} 480w, ${esc(src)} 900w" sizes="(min-width:760px) 260px, 46vw" alt="" loading="lazy" decoding="async">`;
+    }
+    return `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`;
+  }
   function card(p) {
     const [r, c] = brl(p.preco).split(',');
     return `<button class="card" type="button" data-produto="${esc(p.id)}" aria-label="${esc(p.nome)}, R$ ${brl(p.preco)}. Ver detalhes">
       <div class="card-in">
-        <div class="card-img"><img src="${esc(p.imagens[0])}" alt="" loading="lazy" decoding="async"></div>
+        <div class="card-img">${img(p.imagens[0])}</div>
         <div class="card-line" aria-hidden="true"></div>
         <div class="card-info">
           <h3>${esc(p.nome)}</h3>
@@ -65,6 +87,7 @@
     const cat = catalogo.categorias.find(c => c.id === p.categoria);
     const msg = encodeURIComponent(`Olá, Bravos! Tenho uma dúvida sobre: ${p.nome}`);
     dlg.innerHTML = `
+      <div class="grab" aria-hidden="true"><i></i></div>
       <button class="x" type="button" aria-label="Fechar" data-fechar>×</button>
       <div class="pd-gal">
         <img class="pd-main" src="${esc(p.imagens[0])}" alt="${esc(p.nome)}">
@@ -85,6 +108,7 @@
         </div>
       </div>`;
     dlg.querySelector('[data-fechar]').onclick = () => dlg.close();
+    arrastarParaFechar(dlg);
     dlg.querySelectorAll('.pd-thumbs button').forEach(b => b.onclick = () => {
       dlg.querySelector('.pd-main').src = b.dataset.src;
       dlg.querySelectorAll('.pd-thumbs button').forEach(x => x.classList.toggle('on', x === b));
@@ -96,6 +120,19 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
     history.replaceState(null, '', '#produto=' + p.id);
+  }
+
+  // no celular: puxar a janela para baixo fecha
+  function arrastarParaFechar(el) {
+    if (el._arr) return; el._arr = true;
+    let y0 = null, dy = 0;
+    el.addEventListener('touchstart', e => { if (el.scrollTop > 0 || matchMedia('(min-width:760px)').matches) return; y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none'; }, { passive: true });
+    el.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    el.addEventListener('touchend', () => {
+      if (y0 === null) return; y0 = null; el.style.transition = 'transform .25s';
+      if (dy > 90) { el.style.transform = 'translateY(100%)'; setTimeout(() => { el.close(); el.style.transform = ''; el.style.transition = ''; }, 200); }
+      else el.style.transform = '';
+    });
   }
 
   // ---------- gaveta do carrinho ----------
@@ -112,7 +149,7 @@
     if (!gav) return;
     const lista = itens();
     gav.innerHTML = `
-      <div class="cart-h"><h2>Seu carrinho</h2><button class="x" type="button" aria-label="Fechar" data-fechar>×</button></div>
+      <div class="cart-h"><h2>Seu carrinho</h2><a class="cart-conta" href="entrar.html">Minha conta</a><button class="x" type="button" aria-label="Fechar" data-fechar>×</button></div>
       <div class="cart-list">${lista.length ? lista.map(i => `
         <div class="ci">
           <img src="${esc(i.p.imagens[0])}" alt="">
@@ -149,6 +186,7 @@
   document.querySelectorAll('[data-ano]').forEach(el => el.textContent = new Date().getFullYear());
   atualizarContador();
   pronto.then(() => {
+    atualizarContador();
     const m = location.hash.match(/^#produto=([\w-]+)/); if (m) abrir(m[1]);
   });
 

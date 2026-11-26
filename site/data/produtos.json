@@ -142,8 +142,7 @@
       "unidade": "projeto",
       "imagens": [
         "img/produtos/logotipo.webp",
-        "img/portfolio/fachada.webp",
-        "img/produtos/cartao-visita.webp"
+        "img/produtos/logotipo-versoes.webp"
       ],
       "descricao": "Criação do logotipo da sua marca com 3 propostas iniciais e todas as versões que você vai precisar.",
       "inclui": [
@@ -162,6 +161,7 @@
       "preco": 1290,
       "unidade": "projeto",
       "imagens": [
+        "img/produtos/logotipo-versoes.webp",
         "img/portfolio/fachada.webp",
         "img/produtos/cartao-visita.webp",
         "img/produtos/logotipo.webp"
