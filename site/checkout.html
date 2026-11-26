@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finalizar compra | Bravos Studios</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF8A00">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/bravos.css">
+</head>
+<body>
+<div class="frame page">
+  <header class="top">
+    <a href="index.html" aria-label="Bravos Studios, página inicial"><img class="logo" src="img/bravos-word-dark.webp" alt="Bravos Studios" width="118" height="32"></a>
+    <nav class="pill" aria-label="Conta e carrinho">
+      <a href="entrar.html" aria-label="Minha conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <button type="button" data-carrinho aria-label="Abrir carrinho"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="count" data-count></span></button>
+    </nav>
+  </header>
+
+  <main class="box">
+    <div class="page-head" style="padding:6px 0 18px">
+      <h1 class="title">Finalizar compra</h1>
+      <p id="quem"></p>
+    </div>
+    <div id="aviso"></div>
+
+    <div id="vazio" hidden class="cart-empty"><b>Seu carrinho está vazio</b>Escolha um produto para continuar.<br><br><a class="btn" href="servicos.html">Ver produtos</a></div>
+
+    <form id="f" novalidate hidden>
+      <h2 class="eyebrow" style="margin-bottom:10px">Resumo do pedido</h2>
+      <div class="resumo" id="resumo"></div>
+
+      <h2 class="eyebrow" style="margin-bottom:10px">Seus dados</h2>
+      <div class="field"><label for="nome">Nome completo ou razão social</label><input id="nome" autocomplete="name" required minlength="3"></div>
+      <div class="field"><label for="doc">CPF ou CNPJ</label><input id="doc" inputmode="numeric" autocomplete="off" required placeholder="000.000.000-00"><small>Exigido para emitir a cobrança.</small></div>
+      <div class="field"><label for="tel">Celular com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="(16) 99999-9999"></div>
+
+      <h2 class="eyebrow" style="margin:6px 0 10px">Forma de pagamento</h2>
+      <div class="pay">
+        <label><input type="radio" name="pg" value="PIX" checked><span>Pix<small>Aprovação na hora</small></span></label>
+        <label><input type="radio" name="pg" value="CREDIT_CARD"><span>Cartão de crédito<small>Pague na página segura do Asaas</small></span></label>
+        <label><input type="radio" name="pg" value="BOLETO"><span>Boleto<small>Compensa em até 3 dias úteis</small></span></label>
+      </div>
+      <button class="btn block" type="submit" id="pagar">Ir para o pagamento</button>
+      <p style="text-align:center;color:var(--mute);font-size:12.5px;margin-top:12px">Você será levado para a página de pagamento do Asaas. Depois da confirmação, chamamos você no WhatsApp para o briefing.</p>
+    </form>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/loja.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const aviso = (t, tipo = 'err') => { $('aviso').innerHTML = t ? `<div class="msg ${tipo}" role="alert">${t}</div>` : ''; };
+  const so = v => v.replace(/\D/g, '');
+
+  if (!Auth.configurado) {
+    aviso(`O pagamento online ainda está sendo configurado. Faça seu pedido pelo <a class="link" target="_blank" rel="noopener" href="https://wa.me/${BRAVOS.whatsapp}?text=${encodeURIComponent('Olá, Bravos! Quero fazer um pedido.')}">WhatsApp</a>.`, 'warn');
+    return;
+  }
+  const s = await Auth.exigir('checkout.html'); if (!s) return;
+  await Loja.pronto;
+  const itens = Loja.itens();
+  if (!itens.length) { $('vazio').hidden = false; return; }
+
+  $('quem').textContent = 'Conectado como ' + s.user.email;
+  const meta = s.user.user_metadata || {}; if (meta.nome) $('nome').value = meta.nome;
+  $('resumo').innerHTML = itens.map(i => `<div class="row"><span>${i.qtd}× ${Loja.esc(i.p.nome)}</span><span>R$ ${Loja.brl(i.p.preco * i.qtd)}</span></div>`).join('')
+    + `<div class="row"><span>Total</span><span>R$ ${Loja.brl(Loja.total())}</span></div>`;
+  $('f').hidden = false;
+
+  // máscaras simples
+  $('doc').addEventListener('input', e => {
+    const d = so(e.target.value).slice(0, 14);
+    e.target.value = d.length <= 11
+      ? d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+      : d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+  });
+  $('tel').addEventListener('input', e => {
+    const d = so(e.target.value).slice(0, 11);
+    e.target.value = d.replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d{1,4})$/, '$1-$2');
+  });
+
+  $('f').onsubmit = async e => {
+    e.preventDefault(); aviso('');
+    if (!e.target.reportValidity()) return;
+    const doc = so($('doc').value), tel = so($('tel').value);
+    if (doc.length !== 11 && doc.length !== 14) { aviso('Confira o CPF ou CNPJ.'); $('doc').focus(); return; }
+    if (tel.length < 10) { aviso('Confira o celular com DDD.'); $('tel').focus(); return; }
+    const bt = $('pagar'); bt.disabled = true; bt.textContent = 'Gerando cobrança…';
+    try {
+      const sess = await Auth.sessao();
+      const r = await fetch('/.netlify/functions/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess.access_token },
+        body: JSON.stringify({
+          itens: Loja.itens().map(i => ({ id: i.id, qtd: i.qtd })),
+          cliente: { nome: $('nome').value.trim(), cpfCnpj: doc, telefone: tel },
+          formaPagamento: document.querySelector('[name=pg]:checked').value
+        })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.invoiceUrl) throw new Error(d.erro || 'Não foi possível gerar a cobrança agora. Tente de novo ou chame no WhatsApp.');
+      Loja.limpar();
+      location.href = d.invoiceUrl;
+    } catch (err) {
+      aviso(err.message); bt.disabled = false; bt.textContent = 'Ir para o pagamento';
+    }
+  };
+})();
+</script>
+</body>
+</html>

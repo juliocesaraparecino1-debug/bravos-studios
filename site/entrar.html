@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar | Bravos Studios</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF8A00">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/bravos.css">
+</head>
+<body>
+<div class="frame page">
+  <header class="top">
+    <a href="index.html" aria-label="Bravos Studios, página inicial"><img class="logo" src="img/bravos-word-dark.webp" alt="Bravos Studios" width="118" height="32"></a>
+    <nav class="pill" aria-label="Carrinho">
+      <button type="button" data-carrinho aria-label="Abrir carrinho"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="count" data-count></span></button>
+    </nav>
+  </header>
+
+  <main class="box">
+    <div class="page-head" style="padding:6px 0 18px">
+      <h1 class="title" id="h">Sua conta</h1>
+      <p id="sub">Entre para finalizar sua compra e acompanhar seus pedidos.</p>
+    </div>
+
+    <div id="aviso"></div>
+
+    <!-- já logado -->
+    <div id="logado" hidden>
+      <div class="msg ok">Você está conectado como <b id="email-atual"></b>.</div>
+      <a class="btn block" href="checkout.html" style="margin-bottom:10px">Ir para o pagamento</a>
+      <a class="btn block line" href="servicos.html" style="margin-bottom:10px">Ver produtos</a>
+      <button class="btn block dark" type="button" id="sair">Sair da conta</button>
+    </div>
+
+    <!-- formulários -->
+    <div id="forms" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-tab="entrar" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" data-tab="criar" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+
+      <form id="f-entrar" novalidate>
+        <div class="field"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required minlength="6"></div>
+        <button class="btn block" type="submit">Entrar</button>
+        <p style="text-align:center;margin-top:14px;font-size:14px"><button type="button" class="link" id="esqueci">Esqueci minha senha</button></p>
+      </form>
+
+      <form id="f-criar" novalidate hidden>
+        <div class="field"><label for="c-nome">Nome completo</label><input id="c-nome" type="text" autocomplete="name" required minlength="3"></div>
+        <div class="field"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="c-senha">Senha</label><input id="c-senha" type="password" autocomplete="new-password" required minlength="6"><small>Pelo menos 6 caracteres.</small></div>
+        <button class="btn block" type="submit">Criar conta</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/loja.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const voltar = (new URLSearchParams(location.search).get('voltar') || '').replace(/[^\w.\-\/#=?&]/g, '');
+  const destino = /^[\w\-]+\.html/.test(voltar) ? voltar : '';
+  const aviso = (t, tipo = 'err') => { $('aviso').innerHTML = t ? `<div class="msg ${tipo}" role="alert">${t}</div>` : ''; };
+
+  if (!Auth.configurado) {
+    aviso(`O login ainda está sendo configurado. Enquanto isso, faça seu pedido pelo <a class="link" data-wa href="#">WhatsApp</a>.`, 'warn');
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + BRAVOS.whatsapp + '?text=' + encodeURIComponent('Olá, Bravos! Quero fazer um pedido.'); a.target = '_blank'; });
+    return;
+  }
+  if (destino) $('sub').textContent = 'Entre ou crie sua conta para finalizar a compra.';
+
+  // voltou pelo link "esqueci minha senha"
+  let recuperando = /type=recovery/.test(location.hash);
+  Auth.aoRecuperar(() => { recuperando = true; mostrarNovaSenha(); });
+  function mostrarNovaSenha() {
+    $('logado').hidden = true; $('forms').hidden = true; $('h').textContent = 'Nova senha'; $('sub').textContent = 'Escolha uma nova senha para a sua conta.';
+    if ($('f-nova')) return;
+    $('aviso').insertAdjacentHTML('afterend', `<form id="f-nova" novalidate>
+      <div class="field"><label for="n-senha">Nova senha</label><input id="n-senha" type="password" autocomplete="new-password" required minlength="6"><small>Pelo menos 6 caracteres.</small></div>
+      <button class="btn block" type="submit">Salvar nova senha</button></form>`);
+    $('f-nova').onsubmit = async e => {
+      e.preventDefault(); if (!e.target.reportValidity()) return;
+      try { await Auth.novaSenha($('n-senha').value); e.target.remove(); aviso('Senha alterada! Você já está conectado.', 'ok'); setTimeout(() => location.replace('entrar.html'), 1500); }
+      catch (err) { aviso(err.message); }
+    };
+  }
+  if (recuperando) { mostrarNovaSenha(); return; }
+
+  const s = await Auth.sessao();
+  if (s) {
+    if (destino) { location.replace(destino); return; }
+    $('email-atual').textContent = s.user.email; $('logado').hidden = false;
+    $('sair').onclick = async () => { await Auth.sair(); location.reload(); };
+    return;
+  }
+  $('forms').hidden = false;
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+    $('f-entrar').hidden = b.dataset.tab !== 'entrar'; $('f-criar').hidden = b.dataset.tab !== 'criar'; aviso('');
+  });
+
+  async function enviar(form, fn) {
+    if (!form.reportValidity()) return;
+    const bt = form.querySelector('[type=submit]'); bt.disabled = true; aviso('');
+    try { await fn(); } catch (e) { aviso(e.message); } finally { bt.disabled = false; }
+  }
+  $('f-entrar').onsubmit = e => { e.preventDefault(); enviar(e.target, async () => {
+    await Auth.entrar($('e-email').value.trim(), $('e-senha').value);
+    location.replace(destino || 'entrar.html');
+  }); };
+  $('f-criar').onsubmit = e => { e.preventDefault(); enviar(e.target, async () => {
+    const r = await Auth.criar($('c-nome').value.trim(), $('c-email').value.trim(), $('c-senha').value);
+    if (r.session) location.replace(destino || 'entrar.html');
+    else aviso('Conta criada! Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, é só entrar.', 'ok');
+  }); };
+  $('esqueci').onclick = () => {
+    const em = $('e-email').value.trim();
+    if (!em) { aviso('Digite seu e-mail no campo acima e toque em "Esqueci minha senha" de novo.', 'warn'); $('e-email').focus(); return; }
+    Auth.esqueci(em).then(() => aviso('Se houver uma conta com este e-mail, enviamos um link para criar uma nova senha.', 'ok')).catch(e => aviso(e.message));
+  };
+})();
+</script>
+</body>
+</html>

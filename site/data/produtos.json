@@ -1,0 +1,258 @@
+{
+  "_aviso": "Precos ficticios de demonstracao. Este arquivo e a fonte unica do catalogo: o site le daqui e a funcao de pagamento confere os precos daqui. O painel administrativo futuro deve editar este arquivo (ou a tabela que o substituir).",
+  "categorias": [
+    {
+      "id": "impressos",
+      "nome": "Impressos"
+    },
+    {
+      "id": "grandes-formatos",
+      "nome": "Grandes formatos"
+    },
+    {
+      "id": "brindes",
+      "nome": "Adesivos e brindes"
+    },
+    {
+      "id": "identidade",
+      "nome": "Identidade visual"
+    },
+    {
+      "id": "redes",
+      "nome": "Redes sociais"
+    },
+    {
+      "id": "digital",
+      "nome": "Sites e apps"
+    }
+  ],
+  "produtos": [
+    {
+      "id": "cartao-visita",
+      "categoria": "impressos",
+      "nome": "Cartão de visita",
+      "resumo": "1.000 un · couché 300 g",
+      "preco": 149.9,
+      "unidade": "pacote com 1.000",
+      "destaque": true,
+      "imagens": [
+        "img/produtos/cartao-visita.webp",
+        "img/cliente-cv1.webp",
+        "img/cliente-cv2.webp"
+      ],
+      "descricao": "Cartão 9 × 5 cm, frente e verso, com a arte criada pela Bravos a partir da identidade da sua marca.",
+      "inclui": [
+        "Criação da arte (frente e verso)",
+        "1.000 unidades em couché 300 g",
+        "Laminação fosca",
+        "Até 2 rodadas de ajuste",
+        "Arquivo pronto para gráfica (PDF com sangria)"
+      ],
+      "prazo": "Arte em 2 dias úteis · impressão em 5 dias úteis"
+    },
+    {
+      "id": "panfleto-a5",
+      "categoria": "impressos",
+      "nome": "Panfleto A5",
+      "resumo": "1.000 un · frente e verso",
+      "preco": 229.9,
+      "unidade": "pacote com 1.000",
+      "destaque": true,
+      "imagens": [
+        "img/produtos/panfleto.webp",
+        "img/cliente-panfleto.webp"
+      ],
+      "descricao": "Panfleto 14,8 × 21 cm que chama atenção, explica a oferta e leva o cliente para o seu WhatsApp.",
+      "inclui": [
+        "Criação da arte (frente e verso)",
+        "1.000 unidades em couché 115 g brilho",
+        "QR code para WhatsApp ou Instagram",
+        "Até 2 rodadas de ajuste"
+      ],
+      "prazo": "Arte em 2 dias úteis · impressão em 5 dias úteis"
+    },
+    {
+      "id": "banner-rollup",
+      "categoria": "grandes-formatos",
+      "nome": "Banner",
+      "resumo": "Roll-up 80 × 200 cm",
+      "preco": 289.9,
+      "unidade": "unidade com base",
+      "destaque": true,
+      "imagens": [
+        "img/produtos/banner.webp",
+        "img/portfolio/banner-porta.webp",
+        "img/cliente-banner.webp"
+      ],
+      "descricao": "Banner roll-up em lona fosca com base de alumínio e bolsa para transporte. Ideal para porta de loja, feiras e eventos.",
+      "inclui": [
+        "Criação da arte",
+        "Impressão em lona fosca de alta resolução",
+        "Base retrátil de alumínio + bolsa",
+        "Até 2 rodadas de ajuste"
+      ],
+      "prazo": "Arte em 2 dias úteis · produção em 4 dias úteis"
+    },
+    {
+      "id": "adesivos",
+      "categoria": "brindes",
+      "nome": "Adesivos",
+      "resumo": "100 un · recorte no contorno",
+      "preco": 89.9,
+      "unidade": "pacote com 100",
+      "destaque": true,
+      "imagens": [
+        "img/produtos/adesivo.webp",
+        "img/adesivos.webp"
+      ],
+      "descricao": "Adesivos em vinil com recorte no formato da arte. Ótimos para embalagens, brindes, copos e notebooks.",
+      "inclui": [
+        "Criação ou adaptação da arte",
+        "100 unidades em vinil brilho",
+        "Recorte eletrônico no contorno",
+        "Resistente à água"
+      ],
+      "prazo": "Arte em 2 dias úteis · produção em 4 dias úteis"
+    },
+    {
+      "id": "fachada",
+      "categoria": "grandes-formatos",
+      "nome": "Fachada e letreiro",
+      "resumo": "Projeto visual da fachada",
+      "preco": 690,
+      "unidade": "projeto",
+      "imagens": [
+        "img/portfolio/fachada.webp"
+      ],
+      "descricao": "Projeto da comunicação visual da fachada: letreiro, vitrine e adesivação, com simulação realista antes de produzir.",
+      "inclui": [
+        "Visita ou fotos do local",
+        "Projeto do letreiro e da vitrine",
+        "Simulação realista da fachada",
+        "Arquivos para o fornecedor de produção"
+      ],
+      "prazo": "7 dias úteis"
+    },
+    {
+      "id": "logotipo",
+      "categoria": "identidade",
+      "nome": "Logotipo",
+      "resumo": "3 propostas + versões",
+      "preco": 490,
+      "unidade": "projeto",
+      "imagens": [
+        "img/produtos/logotipo.webp",
+        "img/portfolio/fachada.webp",
+        "img/produtos/cartao-visita.webp"
+      ],
+      "descricao": "Criação do logotipo da sua marca com 3 propostas iniciais e todas as versões que você vai precisar.",
+      "inclui": [
+        "Briefing e pesquisa",
+        "3 propostas de logotipo",
+        "Versões horizontal, vertical e ícone",
+        "Arquivos PNG, SVG e PDF"
+      ],
+      "prazo": "7 dias úteis"
+    },
+    {
+      "id": "identidade-visual",
+      "categoria": "identidade",
+      "nome": "Identidade visual",
+      "resumo": "Logo, cores, fontes e manual",
+      "preco": 1290,
+      "unidade": "projeto",
+      "imagens": [
+        "img/portfolio/fachada.webp",
+        "img/produtos/cartao-visita.webp",
+        "img/produtos/logotipo.webp"
+      ],
+      "descricao": "Tudo o que a sua marca precisa para ser reconhecida: logotipo, paleta, tipografia, aplicações e manual da marca.",
+      "inclui": [
+        "Logotipo completo",
+        "Paleta de cores e tipografia",
+        "Cartão de visita e papelaria",
+        "Modelos para redes sociais",
+        "Manual da marca em PDF"
+      ],
+      "prazo": "15 dias úteis"
+    },
+    {
+      "id": "pack-artes",
+      "categoria": "redes",
+      "nome": "Pack 10 artes",
+      "resumo": "Posts para Instagram",
+      "preco": 249.9,
+      "unidade": "pacote com 10",
+      "imagens": [
+        "img/cliente-car1.webp",
+        "img/cliente-car2.webp",
+        "img/cliente-car3.webp"
+      ],
+      "descricao": "10 artes para feed ou stories no padrão da sua marca, prontas para postar.",
+      "inclui": [
+        "10 artes 1080 × 1350",
+        "Textos de apoio para as legendas",
+        "Até 2 rodadas de ajuste"
+      ],
+      "prazo": "5 dias úteis"
+    },
+    {
+      "id": "carrossel",
+      "categoria": "redes",
+      "nome": "Carrossel",
+      "resumo": "Até 6 telas",
+      "preco": 99.9,
+      "unidade": "carrossel",
+      "imagens": [
+        "img/cliente-car1.webp",
+        "img/cliente-car2.webp"
+      ],
+      "descricao": "Carrossel para Instagram que prende a atenção e explica seu produto em até 6 telas.",
+      "inclui": [
+        "Roteiro das telas",
+        "Até 6 telas 1080 × 1350",
+        "1 rodada de ajuste"
+      ],
+      "prazo": "3 dias úteis"
+    },
+    {
+      "id": "site-institucional",
+      "categoria": "digital",
+      "nome": "Site institucional",
+      "resumo": "Rápido e feito para o celular",
+      "preco": 1490,
+      "unidade": "projeto",
+      "imagens": [
+        "img/bf-home.webp"
+      ],
+      "descricao": "Site de uma página com a cara da sua marca, botão de WhatsApp e otimizado para o Google.",
+      "inclui": [
+        "Design exclusivo",
+        "Até 6 seções",
+        "Botão de WhatsApp e mapa",
+        "Publicação e domínio configurados"
+      ],
+      "prazo": "15 dias úteis"
+    },
+    {
+      "id": "loja-online",
+      "categoria": "digital",
+      "nome": "Loja online",
+      "resumo": "Catálogo, carrinho e pagamento",
+      "preco": 2490,
+      "unidade": "projeto",
+      "imagens": [
+        "img/bf-produto.webp",
+        "img/bf-sacola.webp"
+      ],
+      "descricao": "Loja com catálogo, carrinho e pagamento online ou pedido pelo WhatsApp.",
+      "inclui": [
+        "Catálogo de produtos",
+        "Carrinho e checkout",
+        "Integração com pagamento",
+        "Treinamento para cadastrar produtos"
+      ],
+      "prazo": "25 dias úteis"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Produtos e serviços | Bravos Studios</title>
+<meta name="description" content="Todos os produtos e serviços da Bravos Studios por categoria: impressos, grandes formatos, adesivos, identidade visual, redes sociais, sites e apps.">
+<meta name="theme-color" content="#FF8A00">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/bravos.css">
+</head>
+<body>
+<div class="frame page" style="border-top:0">
+  <header class="top">
+    <a href="index.html" aria-label="Bravos Studios, página inicial"><img class="logo" src="img/bravos-word-dark.webp" alt="Bravos Studios" width="118" height="32"></a>
+    <nav class="pill" aria-label="Conta e carrinho">
+      <a href="entrar.html" aria-label="Minha conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <button type="button" data-carrinho aria-label="Abrir carrinho"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="count" data-count></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <h1 class="title">Produtos e serviços</h1>
+      <p>Escolha a categoria, toque no produto para ver os detalhes e adicione ao carrinho.</p>
+    </div>
+    <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
+    <div id="lista" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-top">
+      <div><img class="logo" src="img/bravos-word-dark.webp" alt="Bravos Studios" width="150" height="40"><p>Design gráfico, identidade visual e impressão para negócios que querem ser lembrados.</p></div>
+      <div class="foot-cols">
+        <div><h4>Navegue</h4><ul><li><a href="index.html">Início</a></li><li><a href="index.html#portfolio">Portfólio</a></li><li><a href="index.html#como-funciona">Como funciona</a></li><li><a href="entrar.html">Minha conta</a></li></ul></div>
+        <div><h4>Contato</h4><ul><li><a data-wa>WhatsApp<br>(16) 99371-9284</a></li><li><a href="https://www.instagram.com/bravos_studios/" target="_blank" rel="noopener">Instagram<br>@bravos_studios</a></li></ul></div>
+      </div>
+    </div>
+    <div class="foot-bot"><span>© <span data-ano></span> Bravos Studios</span><span>Pagamentos processados pelo Asaas</span></div>
+  </footer>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/loja.js"></script>
+<script>
+Loja.pronto.then(c => {
+  const chips = document.getElementById('chips'), lista = document.getElementById('lista');
+  const cats = c.categorias.filter(k => c.produtos.some(p => p.categoria === k.id));
+  const inicial = new URLSearchParams(location.search).get('categoria') || 'todos';
+  chips.innerHTML = [{ id: 'todos', nome: 'Todos' }, ...cats].map(k =>
+    `<button class="chip" type="button" role="tab" data-cat="${k.id}">${Loja.esc(k.nome)}</button>`).join('');
+  function mostrar(id) {
+    chips.querySelectorAll('.chip').forEach(b => { const on = b.dataset.cat === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    const vis = id === 'todos' ? cats : cats.filter(k => k.id === id);
+    lista.innerHTML = vis.map(k => {
+      const ps = c.produtos.filter(p => p.categoria === k.id);
+      return `<section class="cat" aria-labelledby="c-${k.id}"><h2 id="c-${k.id}">${Loja.esc(k.nome)} <span>${ps.length}</span></h2><div class="grid">${ps.map(Loja.card).join('')}</div></section>`;
+    }).join('');
+    const u = new URL(location); id === 'todos' ? u.searchParams.delete('categoria') : u.searchParams.set('categoria', id);
+    history.replaceState(null, '', u.pathname + u.search + location.hash);
+  }
+  chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) mostrar(b.dataset.cat); });
+  mostrar(cats.some(k => k.id === inicial) ? inicial : 'todos');
+});
+</script>
+</body>
+</html>

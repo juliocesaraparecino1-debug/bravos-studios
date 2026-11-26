@@ -1,0 +1,156 @@
+// Bravos Studios — catálogo, cards, janela de produto e carrinho.
+(function () {
+  const CFG = window.BRAVOS || {};
+  const KEY = 'bravos_carrinho';
+  const brl = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (s, el = document) => el.querySelector(s);
+
+  // ---------- catálogo ----------
+  let catalogo = null;
+  const pronto = fetch('data/produtos.json').then(r => r.json()).then(d => {
+    catalogo = d;
+    catalogo.porId = Object.fromEntries(d.produtos.map(p => [p.id, p]));
+    return catalogo;
+  });
+
+  // ---------- carrinho (localStorage, com proteção) ----------
+  function ler() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return memoria; } }
+  let memoria = [];
+  function gravar(c) { memoria = c; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} atualizarContador(); }
+  function adicionar(id, qtd) {
+    const c = ler(); const it = c.find(i => i.id === id);
+    if (it) it.qtd = Math.min(50, it.qtd + qtd); else c.push({ id, qtd });
+    gravar(c);
+  }
+  function mudar(id, delta) {
+    let c = ler(); const it = c.find(i => i.id === id); if (!it) return;
+    it.qtd += delta; if (it.qtd < 1) c = c.filter(i => i.id !== id);
+    gravar(c); desenharCarrinho();
+  }
+  function itens() { return ler().filter(i => catalogo && catalogo.porId[i.id]).map(i => ({ ...i, p: catalogo.porId[i.id] })); }
+  function total() { return itens().reduce((s, i) => s + i.p.preco * i.qtd, 0); }
+  function atualizarContador() {
+    const n = ler().reduce((s, i) => s + i.qtd, 0);
+    document.querySelectorAll('[data-count]').forEach(el => { el.textContent = n || ''; el.dataset.n = n; });
+  }
+
+  // ---------- cards ----------
+  function card(p) {
+    const [r, c] = brl(p.preco).split(',');
+    return `<button class="card" type="button" data-produto="${esc(p.id)}" aria-label="${esc(p.nome)}, R$ ${brl(p.preco)}. Ver detalhes">
+      <div class="card-in">
+        <div class="card-img"><img src="${esc(p.imagens[0])}" alt="" loading="lazy" decoding="async"></div>
+        <div class="card-line" aria-hidden="true"></div>
+        <div class="card-info">
+          <h3>${esc(p.nome)}</h3>
+          <div class="price"><span><small>R$</small>${r},${c}</span><i class="go" aria-hidden="true">→</i></div>
+        </div>
+      </div></button>`;
+  }
+
+  // ---------- janela de produto ----------
+  let dlg, atual, qtd = 1;
+  function montarJanela() {
+    if (dlg) return;
+    dlg = document.createElement('dialog');
+    dlg.className = 'sheet'; dlg.setAttribute('aria-labelledby', 'pd-nome');
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { if (location.hash.startsWith('#produto=')) history.replaceState(null, '', location.pathname + location.search); });
+  }
+  function abrir(id) {
+    const p = catalogo && catalogo.porId[id]; if (!p) return;
+    montarJanela(); atual = p; qtd = 1;
+    const cat = catalogo.categorias.find(c => c.id === p.categoria);
+    const msg = encodeURIComponent(`Olá, Bravos! Tenho uma dúvida sobre: ${p.nome}`);
+    dlg.innerHTML = `
+      <button class="x" type="button" aria-label="Fechar" data-fechar>×</button>
+      <div class="pd-gal">
+        <img class="pd-main" src="${esc(p.imagens[0])}" alt="${esc(p.nome)}">
+        ${p.imagens.length > 1 ? `<div class="pd-thumbs">${p.imagens.map((src, i) => `<button type="button" class="${i ? '' : 'on'}" data-src="${esc(src)}" aria-label="Foto ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="pd-body">
+        <span class="eyebrow">${esc(cat ? cat.nome : '')}</span>
+        <h2 id="pd-nome">${esc(p.nome)}</h2>
+        <div class="pd-price">R$ ${brl(p.preco)} <small>${esc(p.unidade || '')}</small></div>
+        <p>${esc(p.descricao)}</p>
+        <h4>O que está incluso</h4>
+        <ul>${p.inclui.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="pd-prazo">⏱ <span>${esc(p.prazo)}</span></div>
+        <a class="pd-ask" href="https://wa.me/${CFG.whatsapp}?text=${msg}" target="_blank" rel="noopener">Tirar dúvida no WhatsApp</a>
+        <div class="pd-buy">
+          <div class="qty" role="group" aria-label="Quantidade"><button type="button" data-q="-1" aria-label="Diminuir">−</button><output>1</output><button type="button" data-q="1" aria-label="Aumentar">+</button></div>
+          <button class="btn" type="button" data-add><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Adicionar</button>
+        </div>
+      </div>`;
+    dlg.querySelector('[data-fechar]').onclick = () => dlg.close();
+    dlg.querySelectorAll('.pd-thumbs button').forEach(b => b.onclick = () => {
+      dlg.querySelector('.pd-main').src = b.dataset.src;
+      dlg.querySelectorAll('.pd-thumbs button').forEach(x => x.classList.toggle('on', x === b));
+    });
+    dlg.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+      qtd = Math.max(1, Math.min(50, qtd + +b.dataset.q)); dlg.querySelector('.qty output').textContent = qtd;
+    });
+    dlg.querySelector('[data-add]').onclick = () => { adicionar(atual.id, qtd); dlg.close(); toast(`${atual.nome} no carrinho`); abrirCarrinho(); };
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    history.replaceState(null, '', '#produto=' + p.id);
+  }
+
+  // ---------- gaveta do carrinho ----------
+  let gav;
+  function abrirCarrinho() {
+    if (!gav) {
+      gav = document.createElement('dialog'); gav.className = 'cart'; gav.setAttribute('aria-label', 'Carrinho');
+      document.body.appendChild(gav);
+      gav.addEventListener('click', e => { if (e.target === gav) gav.close(); });
+    }
+    pronto.then(() => { desenharCarrinho(); if (!gav.open) gav.showModal(); });
+  }
+  function desenharCarrinho() {
+    if (!gav) return;
+    const lista = itens();
+    gav.innerHTML = `
+      <div class="cart-h"><h2>Seu carrinho</h2><button class="x" type="button" aria-label="Fechar" data-fechar>×</button></div>
+      <div class="cart-list">${lista.length ? lista.map(i => `
+        <div class="ci">
+          <img src="${esc(i.p.imagens[0])}" alt="">
+          <div><h3>${esc(i.p.nome)}</h3><small>${esc(i.p.unidade || '')}</small><div class="p">R$ ${brl(i.p.preco * i.qtd)}</div></div>
+          <div class="qty"><button type="button" data-m="${esc(i.id)}" data-d="-1" aria-label="Diminuir">−</button><output>${i.qtd}</output><button type="button" data-m="${esc(i.id)}" data-d="1" aria-label="Aumentar">+</button></div>
+        </div>`).join('') : `<div class="cart-empty"><b>Carrinho vazio</b>Escolha um produto para começar.</div>`}
+      </div>
+      <div class="cart-f">
+        ${lista.length ? `<div class="sum"><span>Total</span><b>R$ ${brl(total())}</b></div>
+        <a class="btn block" href="checkout.html">Finalizar compra</a>
+        <small>Pagamento seguro por Pix, cartão ou boleto via Asaas</small>`
+        : `<a class="btn block dark" href="servicos.html">Ver produtos</a>`}
+      </div>`;
+    gav.querySelector('[data-fechar]').onclick = () => gav.close();
+    gav.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mudar(b.dataset.m, +b.dataset.d));
+  }
+
+  // ---------- aviso rápido ----------
+  let tt;
+  function toast(t) {
+    let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  // ---------- ligações gerais ----------
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-produto]'); if (c) { e.preventDefault(); pronto.then(() => abrir(c.dataset.produto)); return; }
+    if (e.target.closest('[data-carrinho]')) { e.preventDefault(); abrirCarrinho(); }
+  });
+  document.querySelectorAll('[data-wa]').forEach(a => {
+    a.href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(a.dataset.wa || 'Olá, Bravos! Quero fazer um orçamento.')}`;
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+  document.querySelectorAll('[data-ano]').forEach(el => el.textContent = new Date().getFullYear());
+  atualizarContador();
+  pronto.then(() => {
+    const m = location.hash.match(/^#produto=([\w-]+)/); if (m) abrir(m[1]);
+  });
+
+  window.Loja = { pronto, card, abrir, abrirCarrinho, itens, total, brl, esc, limpar: () => gravar([]), toast };
+})();
