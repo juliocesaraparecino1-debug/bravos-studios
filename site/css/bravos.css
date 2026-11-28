@@ -257,6 +257,9 @@ body.com-barra .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .field input,.field select{height:50px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);font:500 16px Inter;background:#fff;color:var(--ink);width:100%}
 .field input:focus,.field select:focus{outline:none;border-color:var(--o)}
 .field small{color:var(--mute);font-size:12.5px}
+.senha{position:relative}
+.senha input{padding-right:84px}
+.senha .ver{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border-radius:9px;font:700 13px Inter;color:var(--o2)}
 .msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:14px}
 .msg.err{background:#FFF0EE;color:#B42318}
 .msg.ok{background:#EEFBF2;color:#14733C}

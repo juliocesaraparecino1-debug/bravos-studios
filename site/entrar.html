@@ -45,7 +45,7 @@
 
       <form id="f-entrar" novalidate>
         <div class="field"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required minlength="6"></div>
+        <div class="field"><label for="e-senha">Senha</label><div class="senha"><input id="e-senha" type="password" autocomplete="current-password" required minlength="6"><button type="button" class="ver" data-ver="e-senha" aria-label="Mostrar senha">Mostrar</button></div></div>
         <button class="btn block" type="submit">Entrar</button>
         <p style="text-align:center;margin-top:14px;font-size:14px"><button type="button" class="link" id="esqueci">Esqueci minha senha</button></p>
       </form>
@@ -53,7 +53,7 @@
       <form id="f-criar" novalidate hidden>
         <div class="field"><label for="c-nome">Nome completo</label><input id="c-nome" type="text" autocomplete="name" required minlength="3"></div>
         <div class="field"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="c-senha">Senha</label><input id="c-senha" type="password" autocomplete="new-password" required minlength="6"><small>Pelo menos 6 caracteres.</small></div>
+        <div class="field"><label for="c-senha">Senha</label><div class="senha"><input id="c-senha" type="password" autocomplete="new-password" required minlength="6"><button type="button" class="ver" data-ver="c-senha" aria-label="Mostrar senha">Mostrar</button></div><small>Pelo menos 6 caracteres.</small></div>
         <button class="btn block" type="submit">Criar conta</button>
       </form>
     </div>
@@ -65,6 +65,10 @@
 <script src="js/auth.js"></script>
 <script src="js/loja.js"></script>
 <script>
+document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => {
+  const i = document.getElementById(b.dataset.ver), v = i.type === 'password';
+  i.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-label', v ? 'Ocultar senha' : 'Mostrar senha');
+});
 (async function () {
   const $ = id => document.getElementById(id);
   const voltar = (new URLSearchParams(location.search).get('voltar') || '').replace(/[^\w.\-\/#=?&]/g, '');
@@ -72,8 +76,16 @@
   const aviso = (t, tipo = 'err') => { $('aviso').innerHTML = t ? `<div class="msg ${tipo}" role="alert">${t}</div>` : ''; };
 
   if (!Auth.configurado) {
-    aviso(`O login ainda está sendo configurado. Enquanto isso, faça seu pedido pelo <a class="link" data-wa href="#">WhatsApp</a>.`, 'warn');
-    document.querySelectorAll('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + BRAVOS.whatsapp + '?text=' + encodeURIComponent('Olá, Bravos! Quero fazer um pedido.'); a.target = '_blank'; });
+    // prévia: mostra o formulário completo, mas avisa que o login ainda não está ligado
+    const wa = 'https://wa.me/' + BRAVOS.whatsapp + '?text=' + encodeURIComponent('Olá, Bravos! Quero fazer um pedido.');
+    const avisoCfg = () => aviso(`O login ainda está sendo configurado. Enquanto isso, faça seu pedido pelo <a class="link" target="_blank" rel="noopener" href="${wa}">WhatsApp</a>.`, 'warn');
+    avisoCfg(); $('forms').hidden = false;
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $('f-entrar').hidden = b.dataset.tab !== 'entrar'; $('f-criar').hidden = b.dataset.tab !== 'criar';
+    });
+    ['f-entrar', 'f-criar'].forEach(id => $(id).onsubmit = e => { e.preventDefault(); if (e.target.reportValidity()) { avisoCfg(); scrollTo({ top: 0, behavior: 'smooth' }); } });
+    $('esqueci').onclick = avisoCfg;
     return;
   }
   if (destino) $('sub').textContent = 'Entre ou crie sua conta para finalizar a compra.';

@@ -5,3 +5,8 @@ video/fonte/assets/seq/
 ferramentas/.venv/
 *.egg-info/
 __pycache__/
+
+# segredos locais
+.env
+.env.*
+!.env.exemplo
