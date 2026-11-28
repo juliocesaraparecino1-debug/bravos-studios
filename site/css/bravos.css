@@ -315,4 +315,38 @@ body.com-barra .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .pd-body{max-height:88vh;overflow:auto;padding:28px 28px 0}
   .pd-buy{margin:18px -28px 0;padding:14px 28px 20px}
 }
+
+/* ---------- animações ---------- */
+/* abertura do topo */
+.anim .bravos{transform:translateY(var(--p,0))}
+.anim .bravos span{animation:linha .9s cubic-bezier(.2,.9,.25,1) both}
+.anim .bravos span:nth-child(1){--x:-28%;animation-delay:.05s}
+.anim .bravos span:nth-child(2){--x:28%;animation-delay:.18s}
+.anim .bravos span:nth-child(3){--x:-28%;animation-delay:.31s}
+@keyframes linha{from{opacity:0;translate:var(--x) 0}to{opacity:1;translate:0 0}}
+.anim .masc{animation:sobe 1s cubic-bezier(.2,1.25,.4,1) .45s both,flutua 5s ease-in-out 1.6s infinite}
+@keyframes sobe{from{opacity:0;translate:0 14%;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+@keyframes flutua{0%,100%{translate:0 0}50%{translate:0 -1.4%}}
+.anim .faixa{animation:faixa .8s cubic-bezier(.2,.9,.25,1) .7s both}
+@keyframes faixa{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+/* aparecer ao rolar */
+.rv{transition:opacity .75s var(--ez),transform .75s var(--ez),box-shadow .35s var(--ez);transition-delay:var(--d,0ms)}
+.rv:not(.in){opacity:0;transform:translateY(26px)}
+.card.rv:not(.in){transform:translateY(34px) scale(.96)}
+.rv.in{transition-delay:var(--d,0ms),var(--d,0ms),0ms}
+/* foto do card aproxima no toque/mouse */
+.card-img img{transition:transform .6s var(--ez)}
+.card:hover .card-img img,.card:active .card-img img{transform:scale(1.06)}
+/* portfólio: nuvem flutua e o brilho pulsa */
+.anim .blob{animation:nuvem 7s ease-in-out infinite}
+@keyframes nuvem{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -1.6%;rotate:-1.2deg}}
+.anim .beams .hot{animation:brilho 3.6s ease-in-out infinite}
+@keyframes brilho{0%,100%{opacity:.85;scale:1}50%{opacity:1;scale:1.12}}
+/* contador do carrinho */
+.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{scale:1}40%{scale:1.45}100%{scale:1}}
+/* brilho passando no botão principal */
+.btn:not(.line):not(.dark):not(.wa){position:relative;overflow:hidden}
+.btn:not(.line):not(.dark):not(.wa):after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:reflexo 3.8s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes reflexo{0%,70%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){*:not(.faixa-trilho){animation:none!important;transition:none!important}}
