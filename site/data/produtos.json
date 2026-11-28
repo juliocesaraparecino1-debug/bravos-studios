@@ -71,6 +71,7 @@
       "unidade": "pacote com 1.000",
       "destaque": true,
       "imagens": [
+        "img/produtos/panfleto-burger.webp",
         "img/produtos/panfleto.webp",
         "img/cliente-panfleto.webp"
       ],
