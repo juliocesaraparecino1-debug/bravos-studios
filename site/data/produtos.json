@@ -93,9 +93,9 @@
       "unidade": "unidade com base",
       "destaque": true,
       "imagens": [
+        "img/produtos/banner-pizzaria.webp",
         "img/produtos/banner.webp",
-        "img/portfolio/banner-porta.webp",
-        "img/cliente-banner.webp"
+        "img/portfolio/banner-porta.webp"
       ],
       "descricao": "Banner roll-up em lona fosca com base de alumínio e bolsa para transporte. Ideal para porta de loja, feiras e eventos.",
       "inclui": [
@@ -116,6 +116,7 @@
       "unidade": "pacote com 100",
       "destaque": true,
       "imagens": [
+        "img/produtos/adesivo-aguia.webp",
         "img/produtos/adesivo.webp",
         "img/adesivos.webp"
       ],
@@ -137,6 +138,7 @@
       "preco": 690,
       "unidade": "projeto",
       "imagens": [
+        "img/produtos/fachada-bravos.webp",
         "img/portfolio/fachada.webp"
       ],
       "descricao": "Projeto da comunicação visual da fachada: letreiro, vitrine e adesivação, com simulação realista antes de produzir.",
@@ -157,6 +159,7 @@
       "preco": 490,
       "unidade": "projeto",
       "imagens": [
+        "img/produtos/logotipo-monte-azul.webp",
         "img/produtos/logotipo.webp",
         "img/produtos/logotipo-versoes.webp"
       ],
@@ -178,10 +181,9 @@
       "preco": 1290,
       "unidade": "projeto",
       "imagens": [
-        "img/produtos/logotipo-versoes.webp",
-        "img/portfolio/fachada.webp",
-        "img/portfolio/cartao-navalha.webp",
-        "img/produtos/logotipo.webp"
+        "img/produtos/identidade-monte-azul.webp",
+        "img/produtos/logotipo-monte-azul.webp",
+        "img/produtos/logotipo-versoes.webp"
       ],
       "descricao": "Tudo o que a sua marca precisa para ser reconhecida: logotipo, paleta, tipografia, aplicações e manual da marca.",
       "inclui": [
