@@ -100,9 +100,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .beams i{position:absolute;top:0;bottom:0;width:12.2%;border-left:1px solid rgba(255,255,255,.75)}
 .beams .hot{position:absolute;left:auto;right:-2%;top:22%;width:24%;height:48%;border:0;border-radius:50%;
   background:radial-gradient(closest-side,#FF6E10 0%,rgba(255,120,30,.85) 35%,rgba(255,150,90,.35) 70%,rgba(255,170,120,0) 100%);filter:blur(10px)}
-.blob{position:absolute;left:1.2%;top:5.4%;width:88.7%;filter:drop-shadow(0 .4vw .6vw rgba(0,0,0,.06))}
-.blob svg{display:block;width:100%;height:auto;overflow:visible}
-.blob .slide{opacity:0;transition:opacity 1s ease}
+.blob{position:absolute;left:3%;top:1.5%;width:80%;aspect-ratio:780/952;filter:drop-shadow(0 1.2vw 1.6vw rgba(0,0,0,.18))}
+.blob .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s ease}
 .blob .slide.on{opacity:1}
 .port-cap{position:absolute;left:8%;bottom:9.5%;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 9px;border-radius:999px;
   background:rgba(11,11,12,.88);color:#fff;font:600 12px Inter;box-shadow:0 6px 16px rgba(0,0,0,.2);transition:opacity .4s}
