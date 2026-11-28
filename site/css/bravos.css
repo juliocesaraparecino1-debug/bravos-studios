@@ -71,8 +71,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card{height:100%}
 .card-in{position:relative;display:flex;flex-direction:column;height:100%;background:#fff;overflow:hidden;
   border-radius:calc(clamp(10px,2.6vw,16px) - 2px)}
-.card-img{aspect-ratio:507/442;background:#f4f1ec center/cover no-repeat;flex:none}
-.card-img img{width:100%;height:100%;object-fit:cover}
+.card-img{position:relative;aspect-ratio:1/1;overflow:hidden;background:#1a1512;flex:none}
+.card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card-line{position:relative;height:2px;margin:0 4.2%;background:#000;flex:none}
 .card-line:before,.card-line:after{content:'';position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border:2px solid #000;border-radius:50%;background:#fff}
 .card-line:before{left:-3px}.card-line:after{right:-3px}

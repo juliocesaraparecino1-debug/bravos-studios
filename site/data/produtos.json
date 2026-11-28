@@ -48,7 +48,7 @@
       "destaque": true,
       "imagens": [
         "img/produtos/cartao-visita.webp",
-        "img/cliente-cv1.webp",
+        "img/portfolio/cartao-navalha.webp",
         "img/cliente-cv2.webp"
       ],
       "descricao": "Cartão 9 × 5 cm, frente e verso, com a arte criada pela Bravos a partir da identidade da sua marca.",
@@ -180,7 +180,7 @@
       "imagens": [
         "img/produtos/logotipo-versoes.webp",
         "img/portfolio/fachada.webp",
-        "img/produtos/cartao-visita.webp",
+        "img/portfolio/cartao-navalha.webp",
         "img/produtos/logotipo.webp"
       ],
       "descricao": "Tudo o que a sua marca precisa para ser reconhecida: logotipo, paleta, tipografia, aplicações e manual da marca.",
@@ -202,8 +202,8 @@
       "preco": 249.9,
       "unidade": "pacote com 10",
       "imagens": [
+        "img/produtos/post-redes.webp",
         "img/cliente-car1.webp",
-        "img/cliente-car2.webp",
         "img/cliente-car3.webp"
       ],
       "descricao": "10 artes para feed ou stories no padrão da sua marca, prontas para postar.",
@@ -223,6 +223,7 @@
       "preco": 99.9,
       "unidade": "carrossel",
       "imagens": [
+        "img/produtos/carrossel.webp",
         "img/cliente-car1.webp",
         "img/cliente-car2.webp"
       ],
@@ -243,6 +244,7 @@
       "preco": 1490,
       "unidade": "projeto",
       "imagens": [
+        "img/produtos/landing-page.webp",
         "img/bf-home.webp"
       ],
       "descricao": "Site de uma página com a cara da sua marca, botão de WhatsApp e otimizado para o Google.",
@@ -274,6 +276,26 @@
         "Treinamento para cadastrar produtos"
       ],
       "prazo": "25 dias úteis"
+    },
+    {
+      "id": "aplicativo",
+      "categoria": "digital",
+      "nome": "Aplicativo",
+      "breve": "App para Android e iPhone com a cara da sua marca.",
+      "resumo": "Android e iPhone",
+      "preco": 4990,
+      "unidade": "projeto",
+      "imagens": [
+        "img/produtos/aplicativo.webp"
+      ],
+      "descricao": "Aplicativo sob medida para seus clientes pedirem, agendarem ou acompanharem serviços, com o visual da sua marca.",
+      "inclui": [
+        "Design das telas",
+        "Versões Android e iPhone",
+        "Painel para gerenciar conteúdo",
+        "Publicação nas lojas"
+      ],
+      "prazo": "45 dias úteis"
     }
   ]
 }
