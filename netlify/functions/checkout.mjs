@@ -13,6 +13,8 @@ import catalogo from '../../site/data/produtos.json';
 
 const PRODUTOS = Object.fromEntries(catalogo.produtos.map(p => [p.id, p]));
 const FORMAS = new Set(['PIX', 'CREDIT_CARD', 'BOLETO', 'UNDEFINED']);
+const PG = catalogo.pagamento || { parcelasMax: 1, parcelaMinima: 1 };
+export function parcelasPermitidas(total) { return Math.max(1, Math.min(PG.parcelasMax, Math.floor(total / PG.parcelaMinima))); }
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
@@ -71,7 +73,7 @@ async function asaas(caminho, opcoes = {}) {
 }
 
 // Cria (ou reaproveita) o cliente e a cobrança. Exportada para testes.
-export async function criarCobranca({ usuario, cliente, formaPagamento, pedido }) {
+export async function criarCobranca({ usuario, cliente, formaPagamento, pedido, parcelas = 1 }) {
   const busca = await asaas('/customers?cpfCnpj=' + cliente.cpfCnpj + '&limit=1');
   let clienteId = busca.data && busca.data[0] && busca.data[0].id;
   if (!clienteId) {
@@ -82,17 +84,10 @@ export async function criarCobranca({ usuario, cliente, formaPagamento, pedido }
     clienteId = novo.id;
   }
   const ref = 'BRV-' + Date.now().toString(36).toUpperCase();
-  const cobranca = await asaas('/payments', {
-    method: 'POST',
-    body: JSON.stringify({
-      customer: clienteId,
-      billingType: formaPagamento,
-      value: pedido.total,
-      dueDate: dataVencimento(3),
-      description: pedido.descricao,
-      externalReference: ref
-    })
-  });
+  const corpo = { customer: clienteId, billingType: formaPagamento, dueDate: dataVencimento(3), description: pedido.descricao, externalReference: ref };
+  if (formaPagamento === 'CREDIT_CARD' && parcelas > 1) { corpo.installmentCount = parcelas; corpo.totalValue = pedido.total; }
+  else corpo.value = pedido.total;
+  const cobranca = await asaas('/payments', { method: 'POST', body: JSON.stringify(corpo) });
   return { id: cobranca.id, referencia: ref, invoiceUrl: cobranca.invoiceUrl, valor: pedido.total };
 }
 
@@ -123,7 +118,9 @@ export default async (req) => {
     const formaPagamento = FORMAS.has(corpo.formaPagamento) ? corpo.formaPagamento : 'UNDEFINED';
 
     const pedido = montarPedido(corpo.itens);
-    const r = await criarCobranca({ usuario, cliente, formaPagamento, pedido });
+    const pedidas = Math.floor(Number(corpo.parcelas) || 1);
+    if (pedidas < 1 || pedidas > parcelasPermitidas(pedido.total)) throw new Erro(400, 'Número de parcelas indisponível para este valor.');
+    const r = await criarCobranca({ usuario, cliente, formaPagamento, pedido, parcelas: formaPagamento === 'CREDIT_CARD' ? pedidas : 1 });
     return json(200, r);
   } catch (e) {
     if (e instanceof Erro) return json(e.status, { erro: e.message });

@@ -58,15 +58,28 @@
     }
     return `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`;
   }
+  // parcelas no cartão segundo a regra de data/produtos.json
+  function parcelas(valor) {
+    const pg = (catalogo && catalogo.pagamento) || { parcelasMax: 1, parcelaMinima: 1 };
+    return Math.max(1, Math.min(pg.parcelasMax, Math.floor(valor / pg.parcelaMinima)));
+  }
+  function textoParcela(valor) {
+    const n = parcelas(valor);
+    return n > 1 ? `ou ${n}x de R$ ${brl(Math.floor(valor / n * 100) / 100)} no cartão` : 'no Pix, cartão ou boleto';
+  }
+  const PAY = '<span class="pagto" aria-label="Formas de pagamento: Pix, cartão e boleto"><i>Pix</i><i>Cartão</i><i>Boleto</i></span>';
   function card(p) {
     const [r, c] = brl(p.preco).split(',');
-    return `<button class="card" type="button" data-produto="${esc(p.id)}" aria-label="${esc(p.nome)}, R$ ${brl(p.preco)}. Ver detalhes">
+    return `<button class="card" type="button" data-produto="${esc(p.id)}" aria-label="${esc(p.nome)}: ${esc(p.breve || '')} R$ ${brl(p.preco)}, ${textoParcela(p.preco)}. Ver detalhes">
       <div class="card-in">
         <div class="card-img">${img(p.imagens[0])}</div>
         <div class="card-line" aria-hidden="true"></div>
-        <div class="card-info">
+        <div class="card-info" aria-hidden="true">
           <h3>${esc(p.nome)}</h3>
-          <div class="price"><span><small>R$</small>${r},${c}</span><i class="go" aria-hidden="true">→</i></div>
+          <p class="desc">${esc(p.breve || p.resumo || '')}</p>
+          <div class="price"><span><small>R$</small>${r},${c}</span><i class="go">→</i></div>
+          <p class="parc">${textoParcela(p.preco)}</p>
+          ${PAY}
         </div>
       </div></button>`;
   }
@@ -97,6 +110,7 @@
         <span class="eyebrow">${esc(cat ? cat.nome : '')}</span>
         <h2 id="pd-nome">${esc(p.nome)}</h2>
         <div class="pd-price">R$ ${brl(p.preco)} <small>${esc(p.unidade || '')}</small></div>
+        <div class="pd-pay">${textoParcela(p.preco)} ${PAY}</div>
         <p>${esc(p.descricao)}</p>
         <h4>O que está incluso</h4>
         <ul>${p.inclui.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -190,5 +204,5 @@
     const m = location.hash.match(/^#produto=([\w-]+)/); if (m) abrir(m[1]);
   });
 
-  window.Loja = { pronto, card, abrir, abrirCarrinho, itens, total, brl, esc, limpar: () => gravar([]), toast };
+  window.Loja = { pronto, card, parcelas, textoParcela, abrir, abrirCarrinho, itens, total, brl, esc, limpar: () => gravar([]), toast };
 })();

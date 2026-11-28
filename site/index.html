@@ -10,22 +10,14 @@
 <meta property="og:image" content="img/portfolio/fachada.webp">
 <meta name="theme-color" content="#FF8A00">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lilita+One&family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/mascote-corpo.webp">
+<link rel="preload" as="font" type="font/woff2" href="fonts/helvetica-now-display-extrabold.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/3rd-man.woff2" crossorigin>
 <link rel="stylesheet" href="css/bravos.css">
 </head>
 <body>
 
-<!-- textura gasta do "BRAVOS" -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="grunge" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n1"/>
-    <feDisplacementMap in="SourceGraphic" in2="n1" scale="6" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.18" numOctaves="3" seed="11" result="n2"/>
-    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -26 0 0 0 20.6" result="holes"/>
-    <feComposite in="rough" in2="holes" operator="in"/>
-  </filter>
-</svg>
 
 <nav class="pill" aria-label="Carrinho">
   <button type="button" data-carrinho aria-label="Abrir carrinho"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="count" data-count></span></button>

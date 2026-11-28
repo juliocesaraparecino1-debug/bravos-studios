@@ -7,7 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A00">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="fonts/helvetica-now-display-extrabold.woff2" crossorigin>
 <link rel="stylesheet" href="css/bravos.css">
 </head>
 <body data-sem-barra>
@@ -41,7 +42,8 @@
       <h2 class="eyebrow" style="margin:6px 0 10px">Forma de pagamento</h2>
       <div class="pay">
         <label><input type="radio" name="pg" value="PIX" checked><span>Pix<small>Aprovação na hora</small></span></label>
-        <label><input type="radio" name="pg" value="CREDIT_CARD"><span>Cartão de crédito<small>Pague na página segura do Asaas</small></span></label>
+        <label><input type="radio" name="pg" value="CREDIT_CARD"><span>Cartão de crédito<small id="parc-info">Pague na página segura do Asaas</small></span></label>
+        <div class="field" id="parc-box" hidden style="margin:2px 0 4px"><label for="parc">Parcelas</label><select id="parc"></select></div>
         <label><input type="radio" name="pg" value="BOLETO"><span>Boleto<small>Compensa em até 3 dias úteis</small></span></label>
       </div>
       <button class="btn block" type="submit" id="pagar">Ir para o pagamento</button>
@@ -75,6 +77,12 @@
     + `<div class="row"><span>Total</span><span>R$ ${Loja.brl(Loja.total())}</span></div>`;
   $('f').hidden = false;
 
+  // parcelas no cartão
+  const tot = Loja.total(), maxP = Loja.parcelas(tot);
+  $('parc').innerHTML = Array.from({ length: maxP }, (_, k) => k + 1).map(n => `<option value="${n}">${n === 1 ? 'À vista' : n + 'x'} de R$ ${Loja.brl(Math.floor(tot / n * 100) / 100)}</option>`).join('');
+  if (maxP > 1) $('parc-info').textContent = `Em até ${maxP}x na página segura do Asaas`;
+  document.querySelectorAll('[name=pg]').forEach(r => r.addEventListener('change', () => { $('parc-box').hidden = !(document.querySelector('[name=pg]:checked').value === 'CREDIT_CARD' && maxP > 1); }));
+
   // máscaras simples
   $('doc').addEventListener('input', e => {
     const d = so(e.target.value).slice(0, 14);
@@ -102,7 +110,8 @@
         body: JSON.stringify({
           itens: Loja.itens().map(i => ({ id: i.id, qtd: i.qtd })),
           cliente: { nome: $('nome').value.trim(), cpfCnpj: doc, telefone: tel },
-          formaPagamento: document.querySelector('[name=pg]:checked').value
+          formaPagamento: document.querySelector('[name=pg]:checked').value,
+          parcelas: +$('parc').value || 1
         })
       });
       const d = await r.json().catch(() => ({}));
